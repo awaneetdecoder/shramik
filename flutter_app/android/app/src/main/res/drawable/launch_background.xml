@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    launch_background.xml: what users see while Flutter loads.
+    We use our dark navy background color (#1A1F2E) so the
+    transition into the Flutter app is seamless (no white flash).
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Full-screen dark background matching AppColors.background -->
+    <item>
+        <color android:color="#1A1F2E"/>
+    </item>
+
+    <!--
+        Optional: add your logo here for a branded splash screen.
+        Uncomment and replace with your actual logo drawable:
+
+    <item>
+        <bitmap
+            android:gravity="center"
+            android:src="@drawable/shramiklink_logo"/>
+    </item>
+    -->
+</layer-list>

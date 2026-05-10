@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        LaunchTheme: shown while Flutter engine is loading.
+        Background matches our app's dark navy color so there's
+        no white flash before the Flutter UI appears.
+    -->
+    <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+        <item name="android:windowFullscreen">false</item>
+    </style>
+
+    <!--
+        NormalTheme: applied once Flutter is ready and takes over.
+        windowBackground is transparent — Flutter draws its own background.
+    -->
+    <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowFullscreen">false</item>
+    </style>
+</resources>

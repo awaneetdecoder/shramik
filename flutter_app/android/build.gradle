@@ -1,0 +1,42 @@
+// Root build.gradle — applies to the whole Android project
+// (not just the app module)
+
+buildscript {
+    // ext: shared version numbers used across all modules
+    ext.kotlin_version = '1.9.0'
+
+    repositories {
+        google()        // Android/Google libraries
+        mavenCentral()  // Most open-source libraries
+    }
+
+    dependencies {
+        // Android Gradle Plugin: knows how to build APKs
+        classpath 'com.android.tools.build:gradle:8.3.0'
+
+        // Kotlin Gradle Plugin: compiles Kotlin code
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+// Where Gradle puts build outputs — keeps workspace clean
+rootProject.buildDir = '../build'
+subprojects {
+    project.buildDir = "${rootProject.buildDir}/${project.name}"
+}
+subprojects {
+    project.evaluationDependsOn(':app')
+}
+
+// 'clean' task: deletes all build outputs
+// Run: ./gradlew clean
+tasks.register("clean", Delete) {
+    delete rootProject.buildDir
+}

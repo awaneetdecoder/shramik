@@ -1,0 +1,38 @@
+# ==================== Java / Spring Boot ====================
+backend/target/
+backend/*.log
+backend/.env
+
+# IDE files
+.idea/
+*.iml
+.vscode/settings.json
+
+# ==================== Flutter ====================
+flutter_app/.dart_tool/
+flutter_app/.flutter-plugins
+flutter_app/.flutter-plugins-dependencies
+flutter_app/.packages
+flutter_app/build/
+flutter_app/android/.gradle/
+flutter_app/android/local.properties
+flutter_app/android/app/google-services.json   # Firebase config (add yours)
+flutter_app/ios/Pods/
+flutter_app/ios/Flutter/Flutter.framework
+flutter_app/ios/Flutter/Flutter.podspec
+
+# ==================== Docker ====================
+# Don't commit actual data volumes
+postgres_data/
+redis_data/
+
+# ==================== Secrets ====================
+.env
+*.env
+secrets/
+**/application-prod.properties
+
+# Android local machine config — each dev generates their own
+flutter_app/android/local.properties
+flutter_app/android/.gradle/
+flutter_app/android/app/.cxx/

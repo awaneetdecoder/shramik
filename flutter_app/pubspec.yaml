@@ -1,0 +1,74 @@
+name: shramiklink
+description: ShramikLink - Find verified blue-collar workers near you
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # HTTP client: makes API calls to our Spring Boot backend
+  http: ^1.1.0
+
+  # State management: Riverpod is cleaner than Provider/Bloc for this scale
+  flutter_riverpod: ^2.4.0
+
+  # Local storage: saves JWT token and user data on the device
+  shared_preferences: ^2.2.2
+
+  # Navigation: type-safe routing between screens
+  go_router: ^12.1.1
+
+  # Loading spinners and skeleton placeholders
+  shimmer: ^3.0.0
+
+  # Star rating widget for worker reviews
+  flutter_rating_bar: ^4.0.1
+
+  # PIN/OTP input field (the 6-box OTP UI)
+  pin_code_fields: ^8.0.1
+
+  # SVG icon support
+  flutter_svg: ^2.0.9
+
+  # Toast notifications (success/error messages)
+  fluttertoast: ^8.2.4
+
+  # UPI payment: opens a upi:// deep link — OS routes to GPay / PhonePe / Paytm
+  # upi_india was removed (no valid published version ^3.0.4 on pub.dev)
+  # url_launcher is the standard Flutter package, always available and maintained
+  url_launcher: ^6.2.4
+
+  # Image picker: worker uploads profile photo from camera or gallery
+  image_picker: ^1.0.4
+
+  # Geolocator: auto-detect user location for pincode lookup
+  geolocator: ^10.1.0
+
+  # Cache network images with loading placeholder
+  cached_network_image: ^3.3.0
+
+  # WebSocket: real-time job notifications (STOMP over WebSocket)
+  stomp_dart_client: ^0.4.3
+
+  # Badge on bottom nav (unread job count)
+  badges: ^3.1.1
+
+  # Date/time and currency formatting
+  intl: ^0.18.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+
+  # App assets — add your images/icons here
+  assets:
+    - assets/images/
+    - assets/icons/

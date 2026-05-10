@@ -1,0 +1,61 @@
+// app/build.gradle — configures how Android builds the ShramikLink APK
+
+plugins {
+    id "com.android.application"        // builds an APK (not a library)
+    id "org.jetbrains.kotlin.android"   // Kotlin support
+    id "dev.flutter.flutter-gradle-plugin" // Flutter plugin (auto-added by flutter create)
+}
+
+android {
+    // Unique identifier for your app on Play Store
+    // Must match the package in MainActivity.kt
+    namespace "com.shramiklink.shramiklink"
+
+    // compileSdk: which Android SDK version to compile against
+    // 34 = Android 14 (always use latest stable)
+    compileSdk = flutter.compileSdkVersion
+
+    // NDK version for native code (used by some Flutter plugins)
+    ndkVersion = flutter.ndkVersion
+
+    compileOptions {
+        // Java 8 features (lambdas, streams) — required by many libraries
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = '1.8'
+    }
+
+    defaultConfig {
+        applicationId "com.shramiklink.shramiklink"
+
+        // minSdk: oldest Android version we support (Android 5.0)
+        // Most blue-collar workers have Android 6-10 phones
+        minSdk = flutter.minSdkVersion
+
+        // targetSdk: tested against this Android version
+        targetSdk = flutter.targetSdkVersion
+
+        // versionCode: integer, incremented for each Play Store release
+        versionCode = flutter.versionCode
+
+        // versionName: human-readable version shown to users
+        versionName = flutter.versionName
+    }
+
+    buildTypes {
+        release {
+            // Signing config for Play Store uploads
+            // TODO: Add your keystore before publishing:
+            // signingConfig signingConfigs.release
+            signingConfig signingConfigs.debug // Use debug signing for now
+        }
+    }
+}
+
+flutter {
+    // Points to the root flutter_app directory
+    source '../..'
+}
