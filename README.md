@@ -1,8 +1,8 @@
-# 🔧 ShramikLink — Blue-Collar Worker Marketplace
+# 🔧 Shramik — Blue-Collar Worker Marketplace
 
-> **"Dunzo for skilled workers"** — Find a verified plumber, electrician, or carpenter in under 5 minutes.
+A two-sided marketplace connecting employers with verified blue-collar workers (plumbers, electricians, carpenters) in India. Built with Spring Boot + Flutter, in a single repo.
 
-Built for India's 500M+ blue-collar workforce with smartphones but no digital presence.
+> Status: Active development. Core auth, worker search, and job booking flow are built. See [Roadmap](#-roadmap--not-yet-built) for what's planned but not implemented yet.
 
 ---
 
@@ -15,7 +15,7 @@ Flutter App (Android/iOS)
        ▼
 Spring Boot Backend (Java 17)
        │
-       ├── PostgreSQL  (all data — users, jobs, otps)
+       ├── PostgreSQL  (users, jobs, otps)
        └── Redis       (worker availability cache by pincode)
 ```
 
@@ -23,10 +23,12 @@ Spring Boot Backend (Java 17)
 
 ## 📁 Project Structure
 
+This is a single repo containing both the backend and the Flutter app.
+
 ```
-shramiklink/
+shramik/
 ├── backend/                  ← Spring Boot API
-│   ├── src/main/java/com/shramiklink/
+│   ├── src/main/java/com/shramik/
 │   │   ├── controller/       ← HTTP endpoints (REST API)
 │   │   ├── service/          ← Business logic
 │   │   ├── entity/           ← Database tables (JPA)
@@ -40,20 +42,19 @@ shramiklink/
 │
 ├── flutter_app/              ← Flutter mobile app
 │   ├── lib/
-│   │   ├── main.dart         ← App entry point
-│   │   ├── models/           ← Data classes (Worker, Job, etc.)
-│   │   ├── services/         ← API calls (http package)
-│   │   ├── providers/        ← State management (Riverpod)
+│   │   ├── main.dart
+│   │   ├── models/
+│   │   ├── services/         ← API calls
+│   │   ├── providers/        ← State management (Provider)
 │   │   ├── screens/
 │   │   │   ├── auth/         ← Login, OTP screens
 │   │   │   ├── worker/       ← Worker dashboard, profile setup
 │   │   │   ├── employer/     ← Home, search, booking screens
 │   │   │   └── shared/       ← Job detail screen
-│   │   └── utils/            ← Constants, theme, router
+│   │   └── utils/
 │   └── pubspec.yaml
 │
-├── docker-compose.yml        ← Runs backend + postgres + redis together
-└── .github/workflows/        ← CI/CD (auto test + deploy)
+└── docker-compose.yml        ← Runs backend + postgres + redis together
 ```
 
 ---
@@ -64,25 +65,14 @@ shramiklink/
 - Java 17+
 - Flutter 3.16+
 - Docker + Docker Compose
-- Android Studio or VS Code
 
-### 1. Start Backend (One Command)
+### 1. Start Backend
 
 ```bash
-# From the root shramiklink/ folder
 docker-compose up --build
 ```
 
-This starts:
-- PostgreSQL on port 5432
-- Redis on port 6379
-- Spring Boot API on port 8080
-
-Verify it's running:
-```bash
-curl http://localhost:8080/api/auth/health
-# → {"status":"UP","service":"ShramikLink"}
-```
+This starts PostgreSQL, Redis, and the Spring Boot API on port 8080.
 
 ### 2. Run Flutter App
 
@@ -92,7 +82,9 @@ flutter pub get
 flutter run
 ```
 
-> ⚠️ For Android emulator, the API URL `10.0.2.2:8080` automatically points to your computer's localhost. For a real device, update `apiBaseUrl` in `lib/utils/app_constants.dart` to your computer's IP.
+> For Android emulator, `10.0.2.2:8080` points to your computer's localhost automatically. For a physical device, update the API base URL in `lib/utils/app_constants.dart` to your computer's local IP.
+
+> ⚠️ OTP is currently mocked locally (`OTP_MOCK=true`) — no real SMS is sent yet. See Roadmap.
 
 ---
 
@@ -103,7 +95,7 @@ All protected routes require: `Authorization: Bearer <token>`
 ### Auth
 | Method | Endpoint | Body | Description |
 |--------|----------|------|-------------|
-| POST | `/api/auth/send-otp` | `{"phone":"9876543210"}` | Send OTP |
+| POST | `/api/auth/send-otp` | `{"phone":"9876543210"}` | Send OTP (mocked) |
 | POST | `/api/auth/verify-otp` | `{"phone":"...","otp":"123456","role":"WORKER"}` | Verify OTP → JWT |
 
 ### Workers
@@ -125,96 +117,34 @@ All protected routes require: `Authorization: Bearer <token>`
 
 ---
 
-## 💡 Key Technical Decisions (Skill Builder)
+## 💡 Key Technical Decisions
 
-### Why Redis for availability?
-- Employers search "show me plumbers in 201001" thousands of times a day
-- Going to PostgreSQL every time = slow + expensive
-- Redis caches the result for 5 minutes in RAM = **10x faster**
-- When a worker changes status → `@CacheEvict` clears that pincode's cache
+**Why Redis for worker availability?**
+Searching "plumbers near 201001" would otherwise hit PostgreSQL on every request. Redis caches search results per pincode with a 5-minute TTL, and a `@CacheEvict` clears the relevant pincode key whenever a worker updates their status. This avoids repeated DB load under concurrent search traffic.
 
-### Why WebSocket?
-- Without it: Flutter app must ask "any new jobs?" every 5 seconds = **wasteful**
-- With it: Server pushes "new job!" the instant it happens = **efficient + instant**
-- Workers get notified in real-time via STOMP over WebSocket
+**Why WebSocket for job notifications?**
+Polling the backend every few seconds for "any new jobs?" wastes requests and battery. STOMP over WebSocket lets the server push a notification the moment a job is created, so workers see new jobs instantly.
 
-### Why JWT over sessions?
-- Mobile apps can't use browser cookies
-- JWT is a signed token stored on device — server verifies the signature without DB lookup
-- Stateless = works across multiple server instances (horizontal scaling)
+**Why JWT over server sessions?**
+Mobile clients don't use browser cookies. JWT is a signed token stored on-device; the server validates the signature without a DB lookup per request, which also makes the backend stateless and easier to scale horizontally later.
 
-### Why OTP login (no password)?
-- Most workers don't remember complex passwords
-- Phone number is the universal Indian identity — everyone knows their number
-- Reduces support burden (no "forgot password" flow needed)
+**Why phone + OTP instead of passwords?**
+Phone number is a universal identity in this user base, and OTP removes the "forgot password" support burden entirely. (Note: OTP delivery is currently mocked for local dev — see Roadmap.)
 
 ---
 
-## 💰 Revenue Model (Built In)
+## 🗺️ Roadmap — not yet built
 
-The 5% platform fee is calculated automatically in `JobService.java`:
-```java
-BigDecimal platformFee = totalAmount.multiply(new BigDecimal("0.05"));
-```
+These are planned, not implemented. Listed here deliberately so the README doesn't overstate the current state of the project.
 
-| Metric | Numbers |
-|--------|---------|
-| 500 bookings/month | ₹50,000+ revenue |
-| ₹99 per booking | Tier 1 city pricing |
-| ₹299/month worker subscription | Premium listing |
+- [ ] Real SMS delivery for OTP (currently mocked — `OTP_MOCK=true`)
+- [ ] Platform fee / payment processing logic
+- [ ] CI/CD pipeline (GitHub Actions for test + deploy)
+- [ ] Production deployment / hosting
+- [ ] Real users / pilot testing outside personal use
 
 ---
 
-## 🚢 Production Deployment
+## 👨‍💻 Author
 
-### Environment Variables (set in your server/cloud)
-```env
-DATABASE_URL=jdbc:postgresql://your-db-host:5432/shramiklink
-DB_USERNAME=shramiklink
-DB_PASSWORD=<strong-password>
-REDIS_HOST=your-redis-host
-JWT_SECRET=<256-bit-random-string>
-OTP_MOCK=false
-```
-
-### Deploy with Docker
-```bash
-# On your server
-git clone your-repo && cd shramiklink
-docker-compose up -d
-```
-
-### CI/CD
-Push to `main` branch → GitHub Actions automatically:
-1. Runs backend tests
-2. Builds Flutter APK
-3. Deploys new Docker image to your server
-
-Add these GitHub Secrets: `SERVER_HOST`, `SSH_PRIVATE_KEY`
-
----
-
-## 📱 SMS Gateway (Production)
-
-In `application.properties`, set `app.otp.mock-enabled=false`
-
-Then in `OtpService.java`, implement:
-```java
-// Fast2SMS (cheapest for India, ₹0.15 per SMS)
-// API: https://fast2sms.com/dev/bulk
-private void sendSmsViaFast2SMS(String phone, String otp) {
-    // HTTP POST to Fast2SMS API
-}
-```
-
----
-
-## 🗺️ Go-To-Market (Ghaziabad First)
-
-1. Visit 5 housing societies personally
-2. Onboard their regular plumbers/electricians
-3. Show employers the app — "find your usual guy here"
-4. 20 workers + 10 employers = first real traction
-5. Word of mouth → 5 housing societies → 50
-
-**Zero marketing budget. Zero travel. One city.**
+**Awaneet Mishra** — [@awaneetdecoder](https://github.com/awaneetdecoder)
